@@ -1,0 +1,24 @@
+# Ambiente
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Dataset: troppo grande per GitHub e distribuito dal corso (vedi data/README.md)
+data/train/
+data/test/
+data/*.pkl
+data/*.json
+
+# Pesi dei modelli (si condividono a parte)
+checkpoints/
+*.pth
+*.pt
+
+# Predizioni sul test (si consegnano, non si pubblicano)
+outputs/*.json
+!outputs/eda_stats.json
+
+# Documenti personali
+relazione/
