@@ -1,11 +1,4 @@
-"""Valutazione: copia fedele di data/evaluation.ipynb (notebook della docente).
-
-Unica differenza: GT_INDEX_MATLAB e PRED_INDEX_MATLAB sono argomenti invece di
-variabili globali. La logica (filtro sullo score, Hungarian con IoU >= 0.5,
-PCKh mascherata con visibilità >= 0, esclusione di Pelvis e Thorax, media pesata
-per giunto) è identica; verify.py lo controlla confrontando i risultati con
-quelli del notebook originale.
-"""
+# stesse funzioni di data/evaluation.ipynb, con i flag matlab come argomenti
 import json
 
 import numpy as np
@@ -17,7 +10,6 @@ from config import EVAL_EXCLUDED_JOINTS, KEYPOINT_NAMES
 
 
 def match_people(gt_boxes, pred_boxes, iou_threshold=0.5):
-    # [L20 - Passo 2] Hungarian sulla matrice di IoU, poi si tengono le coppie con IoU >= soglia
     ious = box_iou(gt_boxes, pred_boxes).cpu().numpy()
     row_ind, col_ind = linear_sum_assignment(-ious)
     return [(i, j) for i, j in zip(row_ind, col_ind) if ious[i, j] >= iou_threshold]
@@ -25,7 +17,6 @@ def match_people(gt_boxes, pred_boxes, iou_threshold=0.5):
 
 def compute_pckh(kpnt_gt, kpnt_pred, head_size, visibility, threshold=0.5,
                  gt_index_matlab=True, pred_index_matlab=False):
-    # [L20 - Passo 4] PCKh: distanza L2 / dimensione della testa <= soglia, solo visibilità >= 0
     kpnt_gt = torch.as_tensor(kpnt_gt, dtype=torch.float32)
     kpnt_pred = torch.as_tensor(kpnt_pred, dtype=torch.float32)
     visibility = torch.as_tensor(visibility)
@@ -47,11 +38,6 @@ def compute_head_size(head_bbox, SC_BIAS=0.6):
 def compute_metrics(test_gt, predictions, pchk_threshold=0.1, iou_threshold=0.5,
                     score_threshold=0.5, gt_index_matlab=True, pred_index_matlab=False,
                     verbose=True):
-    """Restituisce Recall@iou, PCKh media pesata e PCKh per giunto.
-
-    Nota: il default di pchk_threshold qui è 0.1 (la soglia d'esame); nel notebook
-    la funzione ha 0.5 come default ma viene chiamata con 0.1.
-    """
     n_joints = len(KEYPOINT_NAMES)
     total_gt, total_tp = 0, 0
     total_correct = torch.zeros(n_joints)
@@ -59,10 +45,9 @@ def compute_metrics(test_gt, predictions, pchk_threshold=0.1, iou_threshold=0.5,
 
     for img_name in test_gt.keys():
         group = test_gt[img_name]
-        pred = predictions[img_name]          # come nel notebook: ogni immagine DEVE esserci
+        pred = predictions[img_name]
         gt_keys, pred_keys = list(group.keys()), list(pred.keys())
 
-        # [L20 - Passo 1] filtro sullo score
         scores = torch.tensor([pred[k]["scores"] for k in pred_keys])
         keep = scores >= score_threshold
         gt_boxes = torch.tensor([group[k]["bbox"] for k in gt_keys], dtype=torch.float32).reshape(-1, 4)
@@ -79,7 +64,6 @@ def compute_metrics(test_gt, predictions, pchk_threshold=0.1, iou_threshold=0.5,
             person_gt = group[gt_key]
             visibility = torch.as_tensor(person_gt["visibility"])
             if i not in matched_gt:
-                # persona non trovata: i suoi keypoint validi contano come errori
                 total_valid += (visibility >= 0).int()
                 continue
             person_pred = pred[pred_keys[matched_gt[i]]]
@@ -106,7 +90,6 @@ def compute_metrics(test_gt, predictions, pchk_threshold=0.1, iou_threshold=0.5,
 
 
 def check_predictions(gt, predictions):
-    """Controlli di formato prima della consegna (non sono nel notebook della docente)."""
     missing = [k for k in gt if k not in predictions]
     assert not missing, f"{len(missing)} immagini senza predizione, es. {missing[:3]}"
     for img, persons in predictions.items():
