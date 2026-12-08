@@ -10,11 +10,13 @@ data/train/
 data/test/
 data/*.pkl
 data/*.json
+data/
 
 # Pesi dei modelli (si condividono a parte)
 checkpoints/
 *.pth
 *.pt
+*.onnx
 
 # Predizioni sul test (si consegnano, non si pubblicano)
 outputs/*.json
