@@ -5,20 +5,20 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
-# Dataset: troppo grande per GitHub e distribuito dal corso (vedi data/README.md)
+# Dataset: troppo grande per GitHub 
 data/train/
 data/test/
 data/*.pkl
 data/*.json
 data/
 
-# Pesi dei modelli (si condividono a parte)
+# Pesi dei modelli 
 checkpoints/
 *.pth
 *.pt
 *.onnx
 
-# Predizioni sul test (si consegnano, non si pubblicano)
+# Predizioni sul test 
 outputs/*.json
 !outputs/eda_stats.json
 
