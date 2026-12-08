@@ -1,0 +1,9 @@
+
+== baseline-0, box del detector
+Detection Recall@0.5: 0.9960
+(Weighted-Avg) PCKh@0.1: 0.0076
+== posa media con i box veri (oracolo)
+Detection Recall@0.5: 1.0000
+(Weighted-Avg) PCKh@0.1: 0.0076
+Recall con detection >= 0.05: 0.9990
+PCKh per giunto: {0: 0.01, 1: 0.008, 2: 0.01, 3: 0.003, 4: 0.004, 5: 0.013, 6: 0.008, 7: 0.017, 8: 0.023, 9: 0.01, 10: 0.004, 11: 0.001, 12: 0.008, 13: 0.008, 14: 0.002, 15: 0.003}

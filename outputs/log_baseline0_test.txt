@@ -1,0 +1,2 @@
+
+salvato /Users/matt/Documents/Università/Magistrale/Computer Vision/Progetto/outputs/predictions_baseline0_test.json: 4464 immagini, 13593 persone

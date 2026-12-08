@@ -1,1 +1,2 @@
 id,data,modifica,iperparametri,recall_val,pckh_val,note
+B0,2026-12-08,faster rcnn v2 coco senza training + posa media,det_score>=0.5,0.9960,0.0076,box veri: pckh 0.0076; recall con score>=0.05 0.9990
