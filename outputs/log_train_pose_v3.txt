@@ -1,0 +1,11 @@
+  scheduler.step()
+epoca 31: train 0.000930  val 0.001031  pckh (box veri) 0.2907  603s
+epoca 32: train 0.000894  val 0.001024  pckh (box veri) 0.2927  588s
+epoca 33: train 0.000879  val 0.001022  pckh (box veri) 0.2949  597s
+epoca 34: train 0.000865  val 0.001014  pckh (box veri) 0.2981  596s
+epoca 35: train 0.000856  val 0.001013  pckh (box veri) 0.2977  599s
+epoca 36: train 0.000845  val 0.001014  pckh (box veri) 0.2984  601s
+epoca 37: train 0.000840  val 0.001012  pckh (box veri) 0.2997  593s
+epoca 38: train 0.000832  val 0.001007  pckh (box veri) 0.3020  599s
+epoca 39: train 0.000825  val 0.001007  pckh (box veri) 0.3016  599s
+epoca 40: train 0.000825  val 0.001009  pckh (box veri) 0.3002  601s

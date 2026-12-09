@@ -1,5 +1,6 @@
-# uso: python src/train.py [nome_run]
+# uso: python src/train.py nome_run [checkpoint_da_cui_ripartire]
 import csv
+import shutil
 import sys
 import time
 
@@ -44,7 +45,7 @@ def val_loss(model, loader, device):
     return tot / n
 
 
-def main(run="pose_v1"):
+def main(run="pose_v1", resume=None):
     set_seed()
     device = get_device()
     tr, va = split_by_video(load_annotations(TRAIN_PKL))
@@ -60,19 +61,31 @@ def main(run="pose_v1"):
 
     model = PoseNet().to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=CFG["lr"])
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=CFG["lr_milestones"],
+                                                     gamma=CFG["lr_gamma"])
 
     CHECKPOINT_DIR.mkdir(exist_ok=True)
     log_path = OUTPUT_DIR / f"train_log_{run}.csv"
-    with open(log_path, "w", newline="") as f:
-        csv.writer(f).writerow(["epoca", "train_loss", "val_loss", "pckh_val_box_veri", "secondi"])
+    best, wait, start = -1.0, 0, 1
+    if resume:
+        state = torch.load(CHECKPOINT_DIR / resume, map_location="cpu")
+        model.load_state_dict(state["model"])
+        optimizer.load_state_dict(state["optimizer"])
+        start, best = state["epoch"] + 1, state["pckh"]
+        for _ in range(state["epoch"]):
+            scheduler.step()
+        shutil.copy(OUTPUT_DIR / f"train_log_{resume.rsplit('_', 1)[0]}.csv", log_path)
+    else:
+        with open(log_path, "w", newline="") as f:
+            csv.writer(f).writerow(["epoca", "train_loss", "val_loss", "pckh_val_box_veri", "secondi"])
 
-    best, wait = -1.0, 0
-    for epoch in range(1, CFG["epochs"] + 1):
+    for epoch in range(start, CFG["epochs"] + 1):
         t0 = time.time()
         tr_loss = train_one_epoch(model, train_loader, optimizer, device)
         va_loss = val_loss(model, val_loader, device)
         preds = build_predictions(model, names, gt_boxes(gt), TRAIN_IMG_DIR, device)
         pckh = compute_metrics(gt, preds, verbose=False)["pckh_mean"]
+        scheduler.step()
         sec = time.time() - t0
         print(f"epoca {epoch}: train {tr_loss:.6f}  val {va_loss:.6f}  pckh (box veri) {pckh:.4f}  {sec:.0f}s",
               flush=True)
