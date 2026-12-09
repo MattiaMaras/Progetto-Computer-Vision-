@@ -9,6 +9,7 @@ from config import DATA_DIR, FLIP_PAIRS, TRAIN_IMG_DIR, TRAIN_PKL, set_seed
 from data import (MPIIPersons, df_to_gt_dict, hflip_keypoints, load_annotations,
                   split_by_video, to_zero_based)
 from evaluation import check_predictions, compute_metrics
+from pose_data import STRIDE, apply, box_center_size, crop_matrix, decode_heatmaps, invert, make_heatmaps
 
 
 def load_teacher_metrics():
@@ -45,6 +46,18 @@ def noisy_predictions(gt, rng):
         if rng.random() < 0.2:
             preds[img][str(j)] = {"bbox": [0.0, 0.0, 50.0, 80.0], "scores": 0.9,
                                   "keypoints": np.zeros((16, 2)).tolist()}
+    return preds
+
+
+def heatmap_round_trip(df):
+    preds = {}
+    for row in df.itertuples():
+        m = crop_matrix(*box_center_size(row.bbox))
+        kp = apply(m, to_zero_based(row.keypoints).astype(np.float64) + 0.5)
+        hm, _ = make_heatmaps(kp / STRIDE - 0.5, np.asarray(row.visibility) >= 0)
+        dec = decode_heatmaps(torch.from_numpy(hm)[None], torch.from_numpy(invert(m))[None])[0]
+        p = preds.setdefault(row.image_name, {})
+        p[str(len(p))] = {"bbox": list(map(float, row.bbox)), "scores": 1.0, "keypoints": dec.tolist()}
     return preds
 
 
@@ -112,6 +125,11 @@ def main():
         raise RuntimeError("immagine mancante non segnalata")
     except AssertionError:
         print("[ok] check_predictions trova le immagini mancanti")
+
+    rt = heatmap_round_trip(va)
+    r_rt = compute_metrics(gt, rt, verbose=False)
+    assert r_rt["pckh_mean"] > 0.95
+    print(f"[ok] heatmap target -> argmax -> immagine: pckh@0.1 {r_rt['pckh_mean']:.4f}")
 
     print("\ntutto ok")
 

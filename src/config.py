@@ -21,6 +21,19 @@ CFG = {
     "val_size": 0.15,
     "det_cache_min_score": 0.05,
     "det_score_thresh": 0.5,
+    "box_enlarge": 1.25,
+    "input_size": 256,
+    "heatmap_size": 64,
+    "sigma": 2.0,
+    "scale_aug": 0.25,
+    "rot_aug": 30,
+    "rot_prob": 0.6,
+    "flip_prob": 0.5,
+    "batch_size": 32,
+    "lr": 1e-3,
+    "epochs": 30,
+    "patience": 5,
+    "num_workers": 6,
 }
 
 KEYPOINT_NAMES = [
