@@ -1,14 +1,11 @@
-# Ambiente del progetto 
-# Installazione:  python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-# Su Colab torch/torchvision sono già presenti: basta  pip install -r requirements.txt
 torch>=2.4
 torchvision>=0.19
-numpy>=2.0          # i file .pkl del dataset sono stati salvati con numpy 2
+numpy>=2.0
 pandas>=2.2
-pyarrow>=15         # i .pkl contengono colonne stringa di tipo arrow
-scipy>=1.13         # linear_sum_assignment, come nel notebook di valutazione
-scikit-learn>=1.5   # GroupShuffleSplit per lo split per video
+pyarrow>=15
+scipy>=1.13
+scikit-learn>=1.5
 matplotlib>=3.8
 pillow>=10.0
 tqdm>=4.66
-ipykernel>=6.29     # per usare l'env nei notebook
+ipykernel>=6.29

@@ -2,7 +2,7 @@
 
 Progetto del corso "Analisi di Immagini e Video (Computer Vision)", Università della Calabria, a.a. 2026/27.
 
-Pipeline a due stadi: un detector di persone (Faster R-CNN, torchvision) e, su ogni persona,
+Pipeline a due stadi: Faster R-CNN di torchvision per trovare le persone, poi su ogni persona
 una rete di posa a heatmap (ResNet-50 + convoluzioni trasposte).
 
 ## Installazione
@@ -13,25 +13,28 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Su Colab: imposta `os.environ["CV_PROJECT_ROOT"]` sulla cartella del progetto in Drive prima di importare `src/config.py`.
-I dati vanno in `data/` (vedi `data/README.md`).
+oppure `uv sync`. Su Colab impostare `os.environ["CV_PROJECT_ROOT"]` sulla cartella del progetto
+prima di importare `src/config.py`. I dati vanno in `data/` (vedi `data/README.md`).
 
-## Struttura
+## File
 
-```
-src/
-├── config.py      # percorsi, costanti del dataset, iperparametri, device
-├── data.py        # caricamento, conversione 0-based, split per video, flip, Dataset
-├── evaluation.py  # copia fedele del notebook di valutazione (Recall@0.5, PCKh@0.1)
-├── eda.py         # analisi esplorativa -> outputs/eda_stats.json e outputs/figure/
-└── verify.py      # verifiche: split, flip, Dataset, valutazione identica al notebook
-notebooks/         # training, test, analisi qualitativa
-outputs/           # registro degli esperimenti e figure
-```
+- `src/config.py`: percorsi, iperparametri, costanti del dataset
+- `src/data.py`: annotazioni, split per video, flip
+- `src/evaluation.py`: le funzioni del notebook di valutazione
+- `src/eda.py`: analisi dei dati
+- `src/verify.py`: controlli su split, flip, valutazione e heatmap
+- `src/detector.py`: Faster R-CNN COCO con cache delle detection
+- `src/baseline0.py`: baseline con la posa media
+- `src/pose_data.py`: ritagli, augmentation, heatmap
+- `src/model.py`: rete di posa e loss
+- `src/train.py`, `src/predict.py`, `src/plot_curves.py`: training, predizioni, curve
+- `outputs/esperimenti.csv`: registro degli esperimenti
 
-## Verifiche
+## Comandi
 
 ```bash
-python src/eda.py
 python src/verify.py
+python src/train.py pose_v1
+python src/predict.py val pose_v1_best.pth
+python src/predict.py test pose_v1_best.pth
 ```
