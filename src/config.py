@@ -34,6 +34,7 @@ CFG = {
     "epochs": 30,
     "patience": 5,
     "num_workers": 6,
+    "subpixel": True,
 }
 
 KEYPOINT_NAMES = [

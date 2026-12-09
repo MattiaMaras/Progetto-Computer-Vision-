@@ -113,7 +113,13 @@ class BoxCrops(Dataset):
 def decode_heatmaps(hm, inv):
     n, k, h, w = hm.shape
     idx = hm.reshape(n, k, -1).argmax(-1)
-    xy = torch.stack([idx % w, idx // w], -1).float()
+    px, py = idx % w, idx // w
+    xy = torch.stack([px, py], -1).float()
+    if CFG["subpixel"]:
+        b, j = torch.arange(n)[:, None], torch.arange(k)[None]
+        dx = hm[b, j, py, (px + 1).clamp(max=w - 1)] - hm[b, j, py, (px - 1).clamp(min=0)]
+        dy = hm[b, j, (py + 1).clamp(max=h - 1), px] - hm[b, j, (py - 1).clamp(min=0), px]
+        xy += 0.25 * torch.stack([dx.sign(), dy.sign()], -1)
     crop = (xy + 0.5) * STRIDE
     inv = inv.float()
     orig = crop @ inv[:, :, :2].transpose(1, 2) + inv[:, None, :, 2]
