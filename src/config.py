@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-# su colab: os.environ["CV_PROJECT_ROOT"] = "/content/drive/MyDrive/Progetto"
+# su colab: os.environ["CV_PROJECT_ROOT"] = "/content/Progetto"
 ROOT = Path(os.environ.get("CV_PROJECT_ROOT", Path(__file__).resolve().parents[1]))
 DATA_DIR = ROOT / "data"
 TRAIN_IMG_DIR = DATA_DIR / "train"
@@ -30,12 +30,12 @@ CFG = {
     "rot_prob": 0.6,
     "flip_prob": 0.5,
     "batch_size": 32,
-    "init_ckpt": "pose_v3_best.pth",
-    "lr": 1e-4,
-    "epochs": 10,
-    "lr_milestones": [7],
+    "init_ckpt": None,
+    "lr": 1e-3,
+    "epochs": 50,
+    "lr_milestones": [38, 46],
     "lr_gamma": 0.1,
-    "patience": 5,
+    "patience": 10,
     "num_workers": 6,
     "subpixel": True,
     "flip_test": True,

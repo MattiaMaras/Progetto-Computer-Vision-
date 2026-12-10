@@ -73,10 +73,12 @@ def main(run="pose_v1", resume=None):
         state = torch.load(CHECKPOINT_DIR / resume, map_location="cpu")
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
-        start, best = state["epoch"] + 1, state["pckh"]
+        start, best = state["epoch"] + 1, state.get("best", state["pckh"])
         for _ in range(state["epoch"]):
             scheduler.step()
-        shutil.copy(OUTPUT_DIR / f"train_log_{resume.rsplit('_', 1)[0]}.csv", log_path)
+        prev = resume.rsplit("_", 1)[0]
+        if prev != run:
+            shutil.copy(OUTPUT_DIR / f"train_log_{prev}.csv", log_path)
     else:
         with open(log_path, "w", newline="") as f:
             csv.writer(f).writerow(["epoca", "train_loss", "val_loss", "pckh_val_box_veri", "secondi"])
@@ -94,17 +96,18 @@ def main(run="pose_v1", resume=None):
         with open(log_path, "a", newline="") as f:
             csv.writer(f).writerow([epoch, f"{tr_loss:.6f}", f"{va_loss:.6f}", f"{pckh:.4f}", f"{sec:.0f}"])
 
-        state = {"model": model.state_dict(), "optimizer": optimizer.state_dict(), "epoch": epoch,
-                 "pckh": pckh, "cfg": CFG}
-        torch.save(state, CHECKPOINT_DIR / f"{run}_last.pth")
         if pckh > best:
             best, wait = pckh, 0
-            torch.save(state, CHECKPOINT_DIR / f"{run}_best.pth")
         else:
             wait += 1
-            if wait >= CFG["patience"]:
-                print(f"early stopping all'epoca {epoch}, migliore pckh {best:.4f}")
-                break
+        state = {"model": model.state_dict(), "optimizer": optimizer.state_dict(), "epoch": epoch,
+                 "pckh": pckh, "best": best, "cfg": CFG}
+        torch.save(state, CHECKPOINT_DIR / f"{run}_last.pth")
+        if wait == 0:
+            torch.save(state, CHECKPOINT_DIR / f"{run}_best.pth")
+        elif wait >= CFG["patience"]:
+            print(f"early stopping all'epoca {epoch}, migliore pckh {best:.4f}")
+            break
 
 
 if __name__ == "__main__":

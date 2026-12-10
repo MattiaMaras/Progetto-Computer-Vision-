@@ -24,3 +24,6 @@ outputs/*.json
 
 # Documenti personali
 relazione/
+
+# Archivi per Colab
+colab/
