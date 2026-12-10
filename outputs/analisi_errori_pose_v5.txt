@@ -1,0 +1,54 @@
+keypoint valutati 26471, pckh@0.1 0.3415, persone non trovate 108 keypoint
+
+per gruppo di giunti (soglie 0.1 / 0.2 / 0.5, quota coperti, quota fuori dal ritaglio)
+                  n   pckh  pckh_02  pckh_05  coperti  fuori_ritaglio
+gruppo                                                               
+caviglie       2872  0.249    0.522    0.735    0.260           0.040
+ginocchia      3422  0.267    0.557    0.809    0.194           0.017
+anche          4041  0.163    0.450    0.862    0.248           0.001
+testa e collo  4038  0.499    0.826    0.963    0.000           0.000
+polsi          4024  0.398    0.650    0.832    0.217           0.001
+gomiti         4033  0.391    0.685    0.881    0.199           0.000
+spalle         4041  0.387    0.726    0.940    0.215           0.000 
+
+pckh@0.1 visibili / coperti
+visibile       True   False
+gruppo                     
+caviglie       0.316  0.059
+ginocchia      0.315  0.071
+anche          0.186  0.093
+testa e collo  0.499    NaN
+polsi          0.485  0.084
+gomiti         0.464  0.094
+spalle         0.442  0.184 
+
+pckh@0.1 dentro / fuori dal ritaglio
+                mean          size       
+fuori          False True    False  True 
+gruppo                                   
+caviglie       0.259   0.0  2758.0  114.0
+ginocchia      0.272   0.0  3363.0   59.0
+anche          0.163   0.0  4038.0    3.0
+testa e collo  0.499   NaN  4038.0    NaN
+polsi          0.398   0.0  4021.0    3.0
+gomiti         0.391   NaN  4033.0    NaN
+spalle         0.387   NaN  4041.0    NaN 
+
+pckh@0.1 per quartile della taglia della testa (px)
+               testa_px   pckh
+taglia                        
+piccole          37.819  0.297
+medio-piccole    61.247  0.336
+medio-grandi     85.060  0.358
+grandi          130.995  0.375 
+
+errori grossi (> 0.5 teste): 0.133 dei keypoint; di questi 0.144 sono vicini al giunto dell'altro lato (scambio destra/sinistra)
+                mean  size
+gruppo                    
+caviglie       0.192   760
+polsi          0.139   676
+gomiti         0.153   478
+ginocchia      0.148   655
+anche          0.070   557
+spalle         0.238   244
+testa e collo  0.000   150
