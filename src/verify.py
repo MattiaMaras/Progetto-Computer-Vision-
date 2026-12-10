@@ -4,12 +4,14 @@ import json
 
 import numpy as np
 import torch
+from PIL import Image
 
 from config import DATA_DIR, FLIP_PAIRS, TRAIN_IMG_DIR, TRAIN_PKL, set_seed
 from data import (MPIIPersons, df_to_gt_dict, hflip_keypoints, load_annotations,
                   split_by_video, to_zero_based)
 from evaluation import check_predictions, compute_metrics
-from pose_data import STRIDE, apply, box_center_size, crop_matrix, decode_heatmaps, invert, make_heatmaps
+from pose_data import (STRIDE, apply, box_center_size, crop_image, crop_matrix, decode_heatmaps, invert,
+                       make_heatmaps)
 
 
 def load_teacher_metrics():
@@ -59,6 +61,19 @@ def heatmap_round_trip(df):
         p = preds.setdefault(row.image_name, {})
         p[str(len(p))] = {"bbox": list(map(float, row.bbox)), "scores": 1.0, "keypoints": dec.tolist()}
     return preds
+
+
+def flip_test_alignment(row):
+    center, size = box_center_size(row.bbox)
+    m, mf = crop_matrix(center, size), crop_matrix(center, size, flip=True)
+    img = Image.open(TRAIN_IMG_DIR / row.image_name).convert("RGB")
+    diff = np.abs(np.asarray(crop_image(img, mf), dtype=float) - np.asarray(crop_image(img, m))[:, ::-1]).mean()
+    kp = to_zero_based(row.keypoints).astype(np.float64) + 0.5
+    vis = np.asarray(row.visibility) >= 0
+    hm, _ = make_heatmaps(apply(m, kp) / STRIDE - 0.5, vis)
+    hm_f, _ = make_heatmaps(apply(mf, kp) / STRIDE - 0.5, vis)
+    hm_f = hm_f[:, :, ::-1].copy()
+    return diff, np.abs(hm - hm_f).max()
 
 
 def main():
@@ -130,6 +145,11 @@ def main():
     r_rt = compute_metrics(gt, rt, verbose=False)
     assert r_rt["pckh_mean"] > 0.95
     print(f"[ok] heatmap target -> argmax -> immagine: pckh@0.1 {r_rt['pckh_mean']:.4f}")
+
+    img_diff, hm_diff = flip_test_alignment(va.iloc[0])
+    assert img_diff < 1 and hm_diff < 1e-6
+    print(f"[ok] flip test: ritaglio specchiato = specchio del ritaglio (diff {img_diff:.3f}), "
+          f"heatmap riallineate (diff {hm_diff:.1e})")
 
     print("\ntutto ok")
 

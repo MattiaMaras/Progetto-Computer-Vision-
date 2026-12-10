@@ -5,8 +5,8 @@ import torch
 from torch.utils.data import DataLoader
 
 from baseline0 import log_experiment
-from config import (CFG, CHECKPOINT_DIR, OUTPUT_DIR, TEST_IMG_DIR, TEST_PKL, TRAIN_IMG_DIR, TRAIN_PKL,
-                    get_device, set_seed)
+from config import (CFG, CHECKPOINT_DIR, FLIP_PAIRS, OUTPUT_DIR, TEST_IMG_DIR, TEST_PKL, TRAIN_IMG_DIR,
+                    TRAIN_PKL, get_device, set_seed)
 from data import df_to_gt_dict, load_annotations, split_by_video
 from detector import cached_detections
 from evaluation import check_predictions, compute_metrics, save_predictions
@@ -21,7 +21,13 @@ def predict_keypoints(model, items, img_dir, device):
     model.eval()
     out = []
     for x, inv in loader:
-        hm = model(x.to(device)).cpu()
+        x = x.to(device)
+        hm = model(x).cpu()
+        if CFG["flip_test"]:
+            hm_f = model(x.flip(3)).cpu().flip(3)
+            for a, b in FLIP_PAIRS:
+                hm_f[:, [a, b]] = hm_f[:, [b, a]]
+            hm = (hm + hm_f) / 2
         out.append(decode_heatmaps(hm, inv))
     return torch.cat(out).numpy() if out else []
 

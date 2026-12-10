@@ -37,6 +37,7 @@ CFG = {
     "patience": 5,
     "num_workers": 6,
     "subpixel": True,
+    "flip_test": True,
 }
 
 KEYPOINT_NAMES = [
