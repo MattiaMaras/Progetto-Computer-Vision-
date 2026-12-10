@@ -4,3 +4,4 @@ P1,2026-12-09,"resnet50 + 3 deconv heatmap, argmax, adam 1e-3 costante 30 epoche
 P2,2026-12-09,decodifica sub-pixel (1/4 di pixel verso il vicino piu alto),ckpt=pose_v1_best.pth,0.9960,0.2761,box veri: pckh 0.2764
 P3,2026-12-10,"lr 1e-4 dall'epoca 31 e 1e-5 dalla 38 (ripreso da P1), best epoca 38",ckpt=pose_v3_best.pth,0.9960,0.3038,box veri: pckh 0.3020
 P4,2026-12-10,flip test: media heatmap originale e specchiata (stesso ckpt di P3),ckpt=pose_v3_best.pth,0.9960,0.3202,box veri: pckh 0.3179
+P5,2026-12-10,"fine-tuning di P3 a 384x384, heatmap 96x96, sigma 3, lr 1e-4 poi 1e-5, 10 epoche",ckpt=pose_v5_best.pth,0.9960,0.3415,box veri: pckh 0.3433

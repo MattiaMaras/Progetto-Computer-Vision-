@@ -60,6 +60,8 @@ def main(run="pose_v1", resume=None):
                             shuffle=False, num_workers=CFG["num_workers"])
 
     model = PoseNet().to(device)
+    if CFG["init_ckpt"] and not resume:
+        model.load_state_dict(torch.load(CHECKPOINT_DIR / CFG["init_ckpt"], map_location="cpu")["model"])
     optimizer = torch.optim.Adam(model.parameters(), lr=CFG["lr"])
     scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=CFG["lr_milestones"],
                                                      gamma=CFG["lr_gamma"])

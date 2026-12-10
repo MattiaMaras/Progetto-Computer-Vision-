@@ -1,0 +1,7 @@
+box del detector
+Detection Recall@0.5: 0.9960
+(Weighted-Avg) PCKh@0.1: 0.3415
+box veri
+Detection Recall@0.5: 1.0000
+(Weighted-Avg) PCKh@0.1: 0.3433
+pckh per giunto: {0: 0.247, 1: 0.265, 2: 0.161, 3: 0.165, 4: 0.27, 5: 0.251, 6: 0.216, 7: 0.508, 8: 0.538, 9: 0.46, 10: 0.415, 11: 0.399, 12: 0.38, 13: 0.394, 14: 0.383, 15: 0.381}

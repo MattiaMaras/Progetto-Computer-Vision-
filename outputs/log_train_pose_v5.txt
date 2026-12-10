@@ -1,0 +1,10 @@
+epoca 1: train 0.001106  val 0.001081  pckh (box veri) 0.3302  1727s
+epoca 2: train 0.000991  val 0.001054  pckh (box veri) 0.3347  1872s
+epoca 3: train 0.000961  val 0.001045  pckh (box veri) 0.3358  1382s
+epoca 4: train 0.000939  val 0.001035  pckh (box veri) 0.3378  1410s
+epoca 5: train 0.000925  val 0.001032  pckh (box veri) 0.3404  1411s
+epoca 6: train 0.000913  val 0.001028  pckh (box veri) 0.3416  1430s
+epoca 7: train 0.000905  val 0.001024  pckh (box veri) 0.3398  1424s
+epoca 8: train 0.000900  val 0.001019  pckh (box veri) 0.3424  1413s
+epoca 9: train 0.000892  val 0.001018  pckh (box veri) 0.3427  1408s
+epoca 10: train 0.000894  val 0.001017  pckh (box veri) 0.3433  1407s
